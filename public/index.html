@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hit, Stay</title>
+<meta name="claude:search" content="A betting card game in Traditional Chinese for two to five players, against the computer, on one shared device or in online rooms. Bring your hand as close as possible to a rolled limit without going over, hit or stay, and bet chips twice each round. A bright red card table with an oak rim, paper cards and poker chips, resembling blackjack mixed with poker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="setup" class="page">
+  <div class="fan" id="fan" aria-hidden="true"></div>
+  <h1>Hit, Stay</h1>
+  <p class="lead">點數越接近上限越好，超過就輸。你有兩張牌只有自己知道，看你敢押多少籌碼。</p>
+  <button id="resume" class="btn gold" hidden></button>
+
+  <section class="panel" id="online" hidden>
+    <h2>網上對戰</h2>
+    <label for="nick">你的名字<input id="nick" maxlength="10" autocomplete="nickname"></label>
+    <div class="two">
+      <button class="btn gold" id="create">開房</button>
+      <form id="joinForm"><input id="code" maxlength="4" placeholder="房號" aria-label="房號" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="join">入房</button></form>
+    </div>
+    <p class="note" id="onlineMsg" role="status"></p>
+  </section>
+
+  <form class="panel" id="form">
+    <h2>同一部機玩</h2>
+    <div id="seats"></div>
+    <button type="button" class="btn" id="addSeat">加一位玩家</button>
+    <div class="opts">
+      <label for="ante">底注增加
+        <select id="ante"><option value="10">每 10 輪加 1</option><option value="2">每 2 輪加 1</option></select>
+      </label>
+      <label for="speed">發牌速度
+        <select id="speed"><option value="1100">慢</option><option value="700" selected>普通</option><option value="300">快</option></select>
+      </label>
+      <label class="check" for="hint"><input type="checkbox" id="hint" checked> 顯示爆牌機率</label>
+    </div>
+    <button class="btn gold" id="start">開始遊戲</button>
+  </form>
+  <button type="button" class="btn" data-open="rules">遊戲規則</button>
+</main>
+
+<main id="lobby" class="page" hidden>
+  <section class="panel">
+    <h2>房號</h2>
+    <p class="code" id="roomCode"></p>
+    <button class="btn" id="copy">複製邀請連結</button>
+    <p class="note" id="link"></p>
+  </section>
+  <section class="panel">
+    <h2 id="lobbyCount"></h2>
+    <ul id="lobbySeats"></ul>
+    <button class="btn" id="addCpu">加一位電腦</button>
+    <label for="roomAnte">底注增加
+      <select id="roomAnte"><option value="10">每 10 輪加 1</option><option value="2">每 2 輪加 1</option></select>
+    </label>
+    <button class="btn gold" id="roomStart">開始遊戲</button>
+    <p class="note" id="lobbyMsg" role="status"></p>
+  </section>
+  <div class="row"><button class="btn" data-open="rules">遊戲規則</button><button class="btn" id="lobbyLeave">離開房間</button></div>
+</main>
+
+<main id="game" hidden>
+  <div class="rim" aria-hidden="true"><div class="pad"><div class="felt"></div></div></div>
+  <header>
+    <strong id="roundNo"></strong><span id="phase"></span>
+    <nav>
+      <button class="round" data-open="rules" aria-label="遊戲規則">?</button>
+      <button class="round" id="quit" aria-label="離開">✕</button>
+    </nav>
+  </header>
+  <section id="others" aria-label="其他玩家"></section>
+  <section id="mid" aria-label="上限與底池"></section>
+  <p id="log" role="status" aria-live="polite"></p>
+  <section id="me" aria-label="你的牌"></section>
+  <section id="controls" aria-label="操作"></section>
+</main>
+
+<dialog id="rules" aria-labelledby="rulesT">
+  <h2 id="rulesT">遊戲規則</h2>
+  <p>每人 30 個籌碼，輸光就出局，最後留下的人獲勝。</p>
+  <h3>一輪的流程</h3>
+  <ol>
+    <li>每人先付底注，擲八面骰決定本輪<b>上限</b>（5 至 12）。</li>
+    <li>每人發三張牌，自己選一張亮出來，其餘兩張是底牌。</li>
+    <li><b>第一輪下注：</b>跟注、加注或棄牌。</li>
+    <li>輪流選 <b>Hit</b>（再拿一張，公開）或 <b>Stay</b>（不再拿牌），直到所有人都 Stay。</li>
+    <li><b>第二輪下注</b>，然後攤牌。</li>
+  </ol>
+  <h3>誰贏</h3>
+  <ul>
+    <li>沒有超過上限的人之中，總和最接近上限者拿走底池。</li>
+    <li>總和相同，牌多的人贏；張數也相同就平分。</li>
+    <li>全部人都超過上限，沒棄牌的人平分底池。</li>
+    <li>其他人都棄牌，剩下的人立刻拿走底池，不用攤牌。</li>
+  </ul>
+  <h3>牌與籌碼</h3>
+  <p>共 35 張，每輪重新洗牌：1 有七張、2 有六張，一路遞減到 7 只有一張，另有七張 −1，會降低總和。</p>
+  <p>每人一輪最多投入的籌碼（含底注），不能超過本輪開始時籌碼最少的玩家。</p>
+  <form method="dialog"><button class="btn gold">知道了</button></form>
+</dialog>
+
+<dialog id="summary" aria-labelledby="sumT">
+  <h2 id="sumT"></h2>
+  <div id="sumBody"></div>
+  <button class="btn gold" id="next"></button>
+</dialog>
+
+<dialog id="cover" aria-labelledby="coverT">
+  <h2 id="coverT"></h2>
+  <p>其他人先別看螢幕。</p>
+  <button class="btn gold" id="peek">看我的牌</button>
+</dialog>
+
+<dialog id="leave" aria-labelledby="leaveT">
+  <h2 id="leaveT">離開這局？</h2>
+  <p id="leaveMsg"></p>
+  <form method="dialog" class="row">
+    <button class="btn gold" value="stay">繼續玩</button>
+    <button class="btn" value="leave">離開</button>
+  </form>
+</dialog>
+
+<script src="engine.js"></script>
+<script src="table.js"></script>
+<script src="app.js"></script>
+<script src="online.js"></script>
+</body>
+</html>

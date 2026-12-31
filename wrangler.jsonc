@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hit-stay",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-05-01",
+  "assets": { "directory": "public" },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "ratelimits": [{ "name": "CREATE_LIMIT", "namespace_id": "6101", "simple": { "limit": 6, "period": 60 } }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "hit-stay",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test test/*.test.*js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
